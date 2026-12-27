@@ -119,7 +119,8 @@ Choose **More info › Run anyway**, or use the `.py` file instead.
     python cryptosunset.py windows            # this Windows computer's certificate stores
 
 On Linux and macOS use `python3`. The app needs Tkinter, which most Python installs include
-(Debian and Ubuntu: `sudo apt install python3-tk`). On a server with no screen, save a JSON report and open it
+(Debian and Ubuntu: `sudo apt install python3-tk`). On macOS the app window needs Python 3.11 or newer
+(the window library that comes with 3.10 crashes on current macOS); reports work on 3.10. On a server with no screen, save a JSON report and open it
 later in the app on your laptop:
 
     python3 cryptosunset.py /etc/ssl/certs --json server-plan.json
@@ -226,6 +227,7 @@ where the decisions are.
 - .pfx files protected by a public key, or with the newer PBMAC1 check, are listed as not read.
 - Bulk exports from live Key Vault, AWS, Google Cloud and Kubernetes accounts are tested on sample files, not
   yet on real tenants.
+- On macOS the app window needs Python 3.11 or newer. Reports work on 3.10.
 - "This computer" reads Windows stores. On Linux and macOS, open the system certificate folder.
 - It does not judge how connections agree on keys ("record now, decrypt later").
 - The default cutoff, 2031-01-01, follows NIST IR 8547. Set your own with `--cutoff`.

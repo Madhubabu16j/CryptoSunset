@@ -237,6 +237,8 @@ class Embedded(unittest.TestCase):
 
 class Window(unittest.TestCase):
     def test_window_opens_shows_every_tab_and_closes(self):
+        if sys.platform == "darwin" and sys.version_info < (3, 11):
+            self.skipTest("the Tk bundled with Python 3.10 on current macOS crashes; use Python 3.11+ for the window")
         try:
             import tkinter
             tkinter.Tk().destroy()

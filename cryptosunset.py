@@ -2377,8 +2377,11 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
+    try:                                        # the Python docs' recipe for SIGPIPE
+        code = main()
+        if sys.stdout is not None:
+            sys.stdout.flush()                  # a cut pipe shows up here, not at exit
     except BrokenPipeError:                     # the reader stopped early, e.g. "| head": not an error
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
-        sys.exit(0)
+        code = 0
+    sys.exit(code)

@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+
+# build output (tools/build_windows.py)
+/build/
+/dist/
+*.spec
+
+# reports you export while trying it: they list internal host names
+*.html
+*.xlsx
+*.csv
+plan.*
+report.*
+!docs/**
+
+# research downloads (see research/README.md), never committed
+/corpus/
+/corpus-test/
+ccadb.pem
+*.log

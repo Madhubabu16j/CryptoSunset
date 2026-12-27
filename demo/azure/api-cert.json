@@ -1,0 +1,10 @@
+{
+  "id": "https://acme-demo.vault.azure.net/certificates/api-cert/1",
+  "cer": "MIICWjCCAeCgAwIBAgIUXJWPjdN4Jc/VmaleKXKXApkXb2QwCgYIKoZIzj0EAwIwLjESMBAGA1UECgwJQWNtZSBEZW1vMRgwFgYDVQQDDA9BY21lIElzc3VpbmcgQ0EwHhcNMjYwNjAxMDAwMDAwWhcNMjcwNjAxMDAwMDAwWjAvMRIwEAYDVQQKDAlBY21lIERlbW8xGTAXBgNVBAMMEGFwaS5hY21lLmV4YW1wbGUwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDWKd+nOMxJlsoSPE1KDibb4rCG8YNxP3hc/EsfKxdsQkO7juvMTWpKbwxPrfkx7Fmz65I4iV2o71vp1SNb3Dk6kKktfasmnbas1W4Rpcm+BJ+SB6uPAaLbwyAPNGhBmySRj8lWYgr77PAYNtflO8gLcxIOAQI3isKcSlOCGFhmBdcpNzZyduJTht6SkOVaMfLPOkXWVNrCuFiH4Hvb8w5RQY8Q6LVBWG3E4/by4uk9ouhpB+Uo/EFAbb+cZgQWnjAiOm6g/J6xE+UFmrB8g8gVWMQIo/VKAw6+uZsLZwve3xNk4PqSxR4CsPslkG3uZgB7Zwi5GnCGdOMlzxdel9mdAgMBAAGjEDAOMAwGA1UdEwEB/wQCMAAwCgYIKoZIzj0EAwIDaAAwZQIxANqSjnAuSuC95yfuD6GxYKuW05+klEQxh8sDHIrXdkbfywSSijzmrEwghsMcrQmgQwIwHTl4c8E+4jPa7eYcSduROo7sI0AaFQGEfVlNF3wcoYeBFhiWqvi1C4W+T5q59BkD",
+  "policy": {
+    "keyProperties": {
+      "keyType": "RSA",
+      "reuseKey": false
+    }
+  }
+}

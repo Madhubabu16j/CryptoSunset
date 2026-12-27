@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
-        python: ["3.9", "3.13"]
+        python: ["3.10", "3.13"]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -41,7 +41,10 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          for d in /etc/ssl/certs /etc/ssl/cert.pem; do [ -e "$d" ] && python cryptosunset.py "$d" | head -20; done
+          for d in /etc/ssl/certs /etc/ssl/cert.pem; do
+            if [ -e "$d" ]; then python cryptosunset.py "$d" --json system.json | head -20; fi
+          done
+          python cryptosunset.py system.json > /dev/null
 
       - name: This computer's certificate stores (Windows)
         if: runner.os == 'Windows'

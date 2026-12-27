@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Madhubabu16j/CryptoSunset/actions/workflows/ci.yml/badge.svg)](https://github.com/Madhubabu16j/CryptoSunset/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB.svg?logo=python&logoColor=white)](#quick-start)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg?logo=python&logoColor=white)](#quick-start)
 [![Windows | Linux | macOS](https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-555.svg)](#download)
 [![Offline](https://img.shields.io/badge/network-none-555.svg)](SECURITY.md)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-555.svg)](#how-it-works)
@@ -95,7 +95,7 @@ From the [latest release](https://github.com/Madhubabu16j/CryptoSunset/releases/
 | File | For |
 |---|---|
 | `CryptoSunset-1.0.0-windows-x64.exe` | Windows 10 and 11. One program, no Python needed. Double-click it |
-| `cryptosunset-1.0.0.py` | Windows, Linux and macOS with Python 3.9 or newer. The same tool as one readable file |
+| `cryptosunset-1.0.0.py` | Windows, Linux and macOS with Python 3.10 or newer. The same tool as one readable file |
 | `SHA256SUMS.txt` | Checksums of both |
 
 Check a download before you run it:

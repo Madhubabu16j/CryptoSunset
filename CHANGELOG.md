@@ -29,6 +29,8 @@ The first public release.
 - Overview with a step-by-step plan, Certificates (searchable, with the reason for each), Chain, Timeline,
   Keys and Proof tabs. Light and dark look.
 - Exports to Excel, HTML, CSV, JSON, Markdown and text. A saved JSON report opens again in the app.
+- Runs on Windows (as a program, or with Python) and on Linux and macOS with Python 3.10 or newer.
+  The tests run on all three on every change.
 
 **How it was tested** (scripts in `research/`)
 - 1,003,520 real certificates from 7 Certificate Transparency logs: every field and every signature answer

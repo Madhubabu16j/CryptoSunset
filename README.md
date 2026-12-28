@@ -28,7 +28,7 @@ actually move it off RSA and elliptic-curve keys before the post-quantum deadlin
 - [What it found in the real world](#what-it-found-in-the-real-world)
 - [Limitations](#limitations)
 - [For developers](#for-developers)
-- [License](#license)
+- [Acknowledgements and legal](#acknowledgements-and-legal)
 
 ## Why CryptoSunset
 
@@ -250,6 +250,20 @@ Versions follow [semantic versioning](https://semver.org): 1.0.1 fixes bugs, 1.1
 Bug reports and ideas are welcome in [Issues](https://github.com/Madhubabu16j/CryptoSunset/issues);
 security problems privately, as [SECURITY.md](SECURITY.md) describes.
 
-## License
+## Acknowledgements and legal
 
-[MIT](LICENSE). Free for anyone, including companies. Dates: NIST IR 8547. CA list: the CCADB.
+- Deadlines: [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/ipd), *Transition to Post-Quantum Cryptography
+  Standards* (RSA and elliptic-curve deprecated after 2030, disallowed after 2035).
+- Publicly trusted CA certificates: the [Common CA Database (CCADB)](https://www.ccadb.org).
+- Real website certificates for testing: public [Certificate Transparency](https://certificate.transparency.dev) logs.
+- Every reading and signature answer was checked against [OpenSSL](https://www.openssl.org). The test scripts in
+  `research/` use the [cryptography](https://cryptography.io) package; CryptoSunset itself uses only Python's
+  standard library.
+- The Windows program is built with [PyInstaller](https://pyinstaller.org) and contains Python
+  ([PSF License](https://docs.python.org/3/license.html)) and Tcl/Tk (BSD-style licence).
+
+CryptoSunset is an independent project, not affiliated with or endorsed by NIST, Microsoft, Amazon Web Services,
+Google or any certificate authority. Product names are trademarks of their owners. Use it only on systems and
+files you are authorised to examine.
+
+Licensed under the [MIT License](LICENSE). Copyright (c) 2026 Madhu Babu K.

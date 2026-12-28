@@ -252,7 +252,7 @@ security problems privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Acknowledgements and legal
 
-- Deadlines: [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/ipd), *Transition to Post-Quantum Cryptography
+- Deadlines: [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final), *Transition to Post-Quantum Cryptography
   Standards* (RSA and elliptic-curve deprecated after 2030, disallowed after 2035).
 - Publicly trusted CA certificates: the [Common CA Database (CCADB)](https://www.ccadb.org).
 - Real website certificates for testing: public [Certificate Transparency](https://certificate.transparency.dev) logs.

@@ -19,3 +19,7 @@ report.*
 /corpus-test/
 ccadb.pem
 *.log
+video/build/
+video/out/
+video/voice/
+video/short/voice/

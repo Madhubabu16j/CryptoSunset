@@ -1,0 +1,17 @@
+A large enough quantum computer will break RSA and elliptic-curve keys. NIST's final plan says they are deprecated after 2030, and disallowed after 2035.
+Most certificates renew long before then, and renewal is the moment to switch. The trouble is the certificates that renewal will never fix.
+Root and issuing CAs live twenty to twenty-five years, and nobody renews them on a schedule. And a renewal that kept the same key looks fixed on a dashboard, but changes nothing.
+Azure Key Vault certificates with reuse key turned on keep the old key at every renewal. Some certificates outlive their CA. And some keys are weak today, with no quantum computer needed.
+CryptoSunset tells you which certificates renewal will fix, and which it will not. For every one, it says why, and what to do first.
+It reads certificate files, Java keystores and PFX files, certificates buried in Kubernetes secrets and Terraform state, every Windows certificate store, and exports from Azure Key Vault, AWS and Google Cloud.
+The overview puts it in order. Fix now, needs a decision, switch at renewal. Each step says why renewal alone will not do it. Click a step to see the exact certificates.
+Every answer has a reason. This root, USERTrust RSA, has been renewed with the same key since the year 2000. It is valid until 2038, with three hundred and one live certificates under it.
+CryptoSunset fingerprints the key, not just the certificate, so a renewal that kept the old key cannot hide.
+Who signed what is proven with the signature itself, never guessed from names, because real CAs reuse names.
+The timeline shows where to start: the CAs that need a decision, busiest first, against the 2031 cutoff and the 2035 line.
+The proof tab says how sure each answer is, and what was not read. Private keys are counted, never opened.
+We ran it on all ten thousand four hundred and seventy-two publicly trusted CA certificates. Not one is post-quantum. Fifteen hundred and five are still valid after 2035, and four hundred and eighty-three CA keys are reused.
+Across a million real website certificates, none was post-quantum either. Most last about ninety days, so renewal fixes them. But ninety-nine point two percent chain up to a root still valid after 2035. That is where the decisions are.
+On one ordinary Windows laptop: a hundred and sixty need a decision, and six are weak today, including an RSA five-twelve key that Windows still ships.
+Every reading was checked against OpenSSL on over a million real certificates, with zero differences. A million damaged files, zero crashes. Every tampered signature, rejected.
+Reports in HTML, Excel, CSV, JSON and Markdown. Read-only, offline, with no dependencies. CryptoSunset is free and open source, for Windows, Mac and Linux.

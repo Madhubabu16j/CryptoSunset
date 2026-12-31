@@ -25,6 +25,9 @@ nav .sp{flex:1}nav a{color:#dfe4ff;text-decoration:none;margin-left:16px;font-si
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.chips span{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 14px;font-size:14px}
 .shot{border-radius:14px;width:100%;display:block;box-shadow:0 24px 60px rgba(20,32,90,.35)}
 .lift{margin-top:-40px}
+.vids{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:760px){.vids{grid-template-columns:1fr}}
+.vids figure{margin:0}.vids video{width:100%;display:block;border-radius:12px;background:#000;box-shadow:0 12px 30px rgba(20,32,90,.2)}
+.vids figcaption{color:var(--mute);font-size:15px;margin-top:8px}
 section{padding:60px 0}section.alt{background:var(--sky)}
 h2{font-size:clamp(28px,4vw,38px);margin:0 0 14px;color:var(--navy)}.lead{color:var(--mute);font-size:19px;max-width:780px;margin:0 0 30px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
@@ -56,7 +59,7 @@ footer{padding:40px 0 60px;color:#c9d2f5;font-size:14px;background:var(--navy)}f
 <body>
 <div class="hero"><div class="wrap">
   <nav><img src="logo.png" alt=""><b>CryptoSunset</b><span class="sp"></span>
-    <span class="links"><a href="#why">Why</a><a href="#how">How it works</a><a href="#tested">Tested</a><a href="#start">Get started</a></span></nav>
+    <span class="links"><a href="#video">Video</a><a href="#why">Why</a><a href="#how">How it works</a><a href="#tested">Tested</a><a href="#start">Get started</a></span></nav>
   <h1>Which certificates will renewal fix, <span>and which will it not?</span></h1>
   <p>Expiry dashboards tell you when a certificate renews. CryptoSunset tells you whether that renewal will actually
     move it off RSA and elliptic-curve keys before the post-quantum deadline, and proves why.</p>
@@ -66,6 +69,17 @@ footer{padding:40px 0 60px;color:#c9d2f5;font-size:14px;background:var(--navy)}f
 </div></div>
 
 <div class="wrap lift"><img class="shot" src="screenshots/overview-dark.png" alt="CryptoSunset overview: every publicly trusted CA, sorted into fix now, needs a decision and switch at renewal, with a step-by-step plan"></div>
+
+<section id="video"><div class="wrap">
+  <h2>See it in action</h2>
+  <p class="lead">Narrated, with the real app on all 10,472 publicly trusted CA certificates.</p>
+  <div class="vids">
+    <figure><video controls preload="metadata" poster="screenshots/overview-dark.png" src="video/cryptosunset-short.mp4"></video>
+      <figcaption><b>In 90 seconds</b>: the problem, the plan, and what it found.</figcaption></figure>
+    <figure><video controls preload="metadata" poster="screenshots/certificates-dark.png" src="video/cryptosunset-tour.mp4"></video>
+      <figcaption><b>The full tour, 3 minutes</b>: every tab, the real-world results, and how it was tested.</figcaption></figure>
+  </div>
+</div></section>
 
 <section id="why"><div class="wrap">
   <h2>Renewal is the moment to switch. Some certificates never get one.</h2>

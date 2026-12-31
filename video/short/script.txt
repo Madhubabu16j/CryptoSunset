@@ -1,0 +1,10 @@
+A large enough quantum computer will break RSA and elliptic-curve keys. NIST says they are deprecated after 2030, and disallowed after 2035.
+Most certificates renew long before then, and renewal is the moment to switch. The trouble is the ones renewal will never fix.
+CAs that live twenty-five years. Renewals that kept the same key. Key Vault set to reuse the key. Certificates that outlive their CA.
+CryptoSunset tells you which certificates renewal will fix, and which it will not. For every one, it says why, and what to do first.
+The overview puts it in order. Fix now, needs a decision, switch at renewal. Click a step to see the exact certificates.
+Every answer has a reason. This root has kept the same key since the year 2000, is valid until 2038, and has three hundred and one certificates under it.
+Who signed what is proven with the signature itself, never guessed from names.
+On all ten thousand four hundred and seventy-two publicly trusted CA certificates: not one is post-quantum, and fifteen hundred and five are still valid after 2035.
+Every reading was checked against OpenSSL on over a million real certificates. Zero differences. A million damaged files, zero crashes.
+CryptoSunset reads files, Windows stores and cloud exports, fully offline. It's free and open source, for Windows, Mac and Linux.

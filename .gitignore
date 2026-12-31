@@ -13,6 +13,7 @@ __pycache__/
 plan.*
 report.*
 !docs/**
+!video/video.html
 
 # research downloads (see research/README.md), never committed
 /corpus/

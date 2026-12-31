@@ -1,0 +1,455 @@
+<!doctype html><html><head><meta charset="utf-8"><title>CryptoSunset video</title>
+<style>html,body{margin:0;background:#000}canvas{width:100vw;height:auto;display:block}#st{position:fixed;left:8px;bottom:8px;color:#fff;font:14px monospace}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas><div id="st"></div><script>
+// CryptoSunset explainer (tour) and short cut. One scene per voice line. Every number is from the README
+// (measured by the scripts in research/) or is real app output in docs/screenshots.
+// render("name", "phone-name") draws every frame, encodes H.264 + AAC with WebCodecs and POSTs MP4 files to build.py.
+const C = document.getElementById("c"), X = C.getContext("2d"), q = new URLSearchParams(location.search);
+const W = 1920, H = 1080, F = "Bahnschrift, 'Segoe UI', sans-serif", B = "'Segoe UI', sans-serif", M = "'Cascadia Mono', Consolas, monospace";
+const CARD = "#111922", EDGE = "#1f2c38", INK = "#eef6f4", MUTE = "#93a1ad", DIM = "#556270";
+const ACC = "#6ea8ff", RED = "#ff6b6b", AMB = "#ffb547", BLU = "#7ab8ff", GRN = "#4ade80", VIO = "#a78bfa";
+const NAME = "CryptoSunset";
+const CUT = "full";
+const DATA = {}, VOICE = [];          // filled by build.py
+const IMG = {}, BUF = [];
+let START = [], DURATION = 60;
+const LEAD = 0.5, GAP = 0.35, TAIL = 3.4;
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
+const inout = t => t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const fade = (t, a, b, d = 0.4) => Math.max(0, Math.min(ease((t - a) / d), ease((b - t) / d)));
+const num = (to, t) => Math.round(to * ease(t)).toLocaleString("en-US");
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function txt(s, x, y, size, color, weight = 500, align = "left", a = 1, fam = F, ls = 0) {
+  if (a <= 0) return; X.globalAlpha = a; X.fillStyle = color; X.font = `${weight} ${size}px ${fam}`; X.textAlign = align;
+  X.letterSpacing = ls + "px"; X.fillText(s, x, y); X.letterSpacing = "0px"; X.globalAlpha = 1;
+}
+function rr(x, y, w, h, r) { X.beginPath(); X.roundRect(x, y, w, h, r); }
+function card(x, y, w, h, a, edge = EDGE, fill = CARD) { X.globalAlpha = a; X.fillStyle = fill; rr(x, y, w, h, 16); X.fill(); X.strokeStyle = edge; X.lineWidth = 2; X.stroke(); X.globalAlpha = 1; }
+function logo(x, y, s, a = 1) { if (!IMG.logo) return; X.globalAlpha = a; X.imageSmoothingQuality = "high"; X.drawImage(IMG.logo, x, y, s, s); X.globalAlpha = 1; }
+function lockup(cy, a, size = 92) { X.font = `700 ${size}px ` + F; const w = X.measureText(NAME).width; const x0 = 960 - (w + size * 1.22) / 2;
+  logo(x0, cy - size * 0.78, size * 0.98, a); txt(NAME, x0 + size * 1.22, cy, size, INK, 700, "left", a); }
+function chip(s, x, y, color, a) { X.font = `500 22px ${M}`; X.letterSpacing = "3px"; const w = X.measureText(s).width + 36; X.letterSpacing = "0px";
+  X.globalAlpha = a * 0.16; X.fillStyle = color; rr(x, y - 30, w, 44, 22); X.fill(); X.globalAlpha = 1; txt(s, x + 18, y, 22, color, 500, "left", a, M, 3); return w; }
+
+
+// ---- backdrops: one per part of the story ----------------------------------------------------------------------
+const THEMES = {
+  intro: ["#0c0a14", "255,140,90", 960, 980, "pem"], renew: ["#0a1014", "110,168,255", 200, 140, "grid"],
+  slip: ["#140c0b", "255,107,107", 1600, 160, "diag"], brand: ["#0b0f1a", "110,168,255", 960, 520, "none"],
+  reads: ["#0a1117", "110,168,255", 1700, 80, "dots"], app: ["#0a0f18", "110,168,255", 1700, 120, "dots"],
+  chain: ["#0d0f1a", "167,139,250", 1660, 140, "hex"], time: ["#141007", "255,195,92", 160, 960, "rays"],
+  world: ["#120a0c", "255,107,107", 960, 560, "radar"], lab: ["#0b1216", "103,232,249", 960, 520, "paper"],
+  end: ["#0c0a14", "255,140,90", 960, 980, "dots"]};
+// real subjects from the CCADB scan (Certificates tab), scrolled behind the opening line
+const PEM = [["USERTrust RSA Certification Authority", "RSA-4096", "2038-01-18"], ["USERTrust ECC Certification Authority", "EC P-384", "2038-01-18"],
+  ["DigiCert Assured ID Root G2", "RSA-2048", "2038-01-15"], ["Sectigo Public Server Authentication Root R", "RSA-4096", "2046-03-21"],
+  ["Belgium Root CA4", "RSA-4096", "2032-10-22"], ["GlobalSign", "RSA-2048", "2029-03-18"], ["AAA Certificate Services", "RSA-2048", "2028-12-31"],
+  ["Hellenic Academic and Research Institutions", "RSA-4096", "2040-06-30"], ["DigiCert Global Root G2", "RSA-2048", "2038-01-15"],
+  ["Certum Trusted Network CA", "RSA-2048", "2029-12-31"], ["UCA Global G2 Root", "RSA-4096", "2040-12-31"],
+  ["SSL.com Root Certification Authority RSA", "RSA-4096", "2041-02-12"], ["GlobalSign Root R46", "RSA-4096", "2046-03-20"],
+  ["QuoVadis Root CA 1 G3", "RSA-4096", "2042-01-12"], ["Amazon Root CA 4", "EC P-384", "2040-05-26"], ["DigiCert Global Root G3", "EC P-384", "2038-01-15"]];
+function pem(T, a) {
+  X.save(); X.font = `400 23px ${M}`; X.textAlign = "left";
+  const off = (T * 20) % 46;
+  for (let i = 0; i < 26; i++) {
+    const r = PEM[(i + Math.floor(T * 20 / 46)) % PEM.length], y = 30 + i * 46 - off;
+    const mid = 1 - Math.min(1, Math.abs(y - 540) / 560);
+    X.globalAlpha = a * (0.08 + 0.14 * mid); X.fillStyle = r[2] > "2035" ? "#a07070" : "#9fb3bf";
+    X.fillText(r[0].padEnd(46) + r[1].padEnd(11) + r[2], 140, y);
+  }
+  X.restore();
+  const g = X.createRadialGradient(960, 540, 0, 960, 540, 760); g.addColorStop(0, "rgba(12,10,20,0.93)"); g.addColorStop(0.6, "rgba(12,10,20,0.55)"); g.addColorStop(1, "rgba(12,10,20,0)");
+  X.globalAlpha = a; X.fillStyle = g; X.fillRect(0, 0, W, H); X.globalAlpha = 1;
+}
+
+function backdrop(name, T, a) {
+  const [base, glow, gx, gy, motif] = THEMES[name];
+  X.globalAlpha = a; X.fillStyle = base; X.fillRect(0, 0, W, H);
+  const g = X.createRadialGradient(gx, gy, 0, gx, gy, 1300); g.addColorStop(0, `rgba(${glow},0.16)`); g.addColorStop(1, `rgba(${glow},0)`);
+  X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.strokeStyle = X.fillStyle = `rgba(${glow},0.07)`; X.lineWidth = 1;
+  if (motif === "dots") for (let x = 40; x < W; x += 64) for (let y = 40; y < H; y += 64) { X.beginPath(); X.arc(x, y, 1.6, 0, 7); X.fill(); }
+  if (motif === "grid") { X.beginPath(); for (let x = 0; x < W; x += 96) { X.moveTo(x, 0); X.lineTo(x, H); } for (let y = 0; y < H; y += 96) { X.moveTo(0, y); X.lineTo(W, y); } X.stroke(); }
+  if (motif === "paper") { X.beginPath(); for (let x = 0; x < W; x += 24) { X.moveTo(x, 0); X.lineTo(x, H); } for (let y = 0; y < H; y += 24) { X.moveTo(0, y); X.lineTo(W, y); } X.globalAlpha = a * 0.45; X.stroke();
+    X.globalAlpha = a; X.beginPath(); for (let x = 0; x < W; x += 120) { X.moveTo(x, 0); X.lineTo(x, H); } for (let y = 0; y < H; y += 120) { X.moveTo(0, y); X.lineTo(W, y); } X.stroke(); }
+  if (motif === "diag") { X.beginPath(); const o = (T * 18) % 60; for (let x = -H; x < W; x += 60) { X.moveTo(x + o, 0); X.lineTo(x + o + H, H); } X.stroke(); }
+  if (motif === "radar") { X.lineWidth = 2; for (let r = 120; r < 1200; r += 120) { X.beginPath(); X.arc(gx, gy, r, 0, 7); X.stroke(); }
+    const s = T * 0.9; const rg = X.createConicGradient(s, gx, gy); rg.addColorStop(0, `rgba(${glow},0.18)`); rg.addColorStop(0.08, `rgba(${glow},0)`); rg.addColorStop(1, `rgba(${glow},0)`);
+    X.fillStyle = rg; X.fillRect(0, 0, W, H); }
+  if (motif === "hex") { const s = 46, h = s * Math.sqrt(3); X.beginPath();
+    for (let row = -1; row < H / h + 1; row++) for (let col = -1; col < W / (s * 3) + 1; col++) for (const [ox, oy] of [[0, 0], [1.5 * s, h / 2]]) {
+      const cx = col * 3 * s + ox, cy = row * h + oy; for (let k = 0; k <= 6; k++) { const an = Math.PI / 3 * k, px = cx + s * Math.cos(an), py = cy + s * Math.sin(an); k ? X.lineTo(px, py) : X.moveTo(px, py); } }
+    X.stroke(); }
+  if (motif === "rays") { X.beginPath(); for (let k = 0; k < 28; k++) { const an = -Math.PI / 2 + k * Math.PI / 54 + Math.sin(T * 0.2) * 0.02; X.moveTo(gx, gy); X.lineTo(gx + Math.cos(an) * 2600, gy + Math.sin(an) * 2600); } X.stroke(); }
+  if (motif === "pem") pem(T, a);
+  X.globalAlpha = 1;
+}
+
+function head(t, d, tag, color, l1, l2) {
+  const a = fade(t, 0, d);
+  logo(84, 46, 40, a); txt(NAME, 136, 78, 26, INK, 700, "left", a);
+  const w = chip(tag, 84, 152, color, a);
+  X.font = "700 56px " + F; const w1 = X.measureText(l1 + " ").width;
+  txt(l1, 84 + w + 24, 156, 56, INK, 700, "left", a, F, -0.5);
+  txt(l2, 84 + w + 24 + w1, 156, 56, color, 700, "left", a, F, -0.5);
+}
+
+// ---- drawn scenes -------------------------------------------------------------------------------------------------
+function opening(t, d) {
+  txt("RSA and elliptic-curve keys", 960, 300, 44, MUTE, 500, "center", fade(t, 0.1, d), F);
+  [["2030", "deprecated", AMB, 620], ["2035", "disallowed", RED, 1300]].forEach(([y, w, c, x], i) => {
+    const b = fade(t, 0.25 * d + i * 0.9, d), s = 1 + 0.15 * (1 - ease((t - 0.25 * d - i * 0.9) / 0.6));
+    X.save(); X.translate(x, 560); X.scale(s, s); txt(y, 0, 0, 200, c, 700, "center", b, F, -4); X.restore();
+    txt(w, x, 650, 46, INK, 600, "center", b, F); });
+  txt("NIST IR 8547, final", 960, 800, 26, DIM, 400, "center", fade(t, 0.6 * d, d), M);
+}
+const YX = y => 220 + (y - 2026) * 1480 / 22;          // years 2026..2048 across the screen
+function yearAxis(a) {
+  X.globalAlpha = a; X.strokeStyle = "#2a3a48"; X.lineWidth = 2; X.beginPath(); X.moveTo(YX(2026), 880); X.lineTo(YX(2048), 880); X.stroke();
+  for (let y = 2026; y <= 2048; y += 2) txt(String(y), YX(y), 920, 22, DIM, 400, "center", a, M);
+  for (const [y, s, c] of [[2031, "2031 cutoff", AMB], [2035, "2035: disallowed", RED]]) {
+    X.globalAlpha = a; X.strokeStyle = c; X.setLineDash([8, 8]); X.beginPath(); X.moveTo(YX(y), 300); X.lineTo(YX(y), 880); X.stroke(); X.setLineDash([]);
+    txt(s, YX(y), 285, 24, c, 600, "center", a, B); }
+  X.globalAlpha = 1;
+}
+function renewal(t, d) {
+  const a = fade(t, 0, d); yearAxis(a);
+  // website certificates: about 90 days each, renewed again and again: renewal fixes them
+  txt("a website certificate, renewed every few months", 220, 390, 28, GRN, 600, "left", fade(t, 0.3, d), B);
+  const n = Math.floor(clamp((t - 0.5) / (0.45 * d)) * 88);
+  for (let k = 0; k < n; k++) { X.globalAlpha = a * 0.9; X.fillStyle = GRN; rr(YX(2026 + k * 0.25) + 2, 420, 1480 / 22 / 4 - 4, 40, 4); X.fill(); }
+  // a root CA: one certificate for decades
+  const b = fade(t, 0.5 * d, d), p = clamp((t - 0.5 * d) / 1.4);
+  txt("a root CA: one certificate, for decades", 220, 610, 28, RED, 600, "left", b, B);
+  X.globalAlpha = b; X.fillStyle = "#3a2a2e"; rr(YX(2026), 640, (YX(2038) - YX(2026)) * ease(p), 56, 8); X.fill();
+  X.fillStyle = RED; const x35 = YX(2035), xe = YX(2026) + (YX(2038) - YX(2026)) * ease(p); if (xe > x35) { rr(x35, 640, xe - x35, 56, 8); X.fill(); }
+  txt("USERTrust RSA  ·  valid until 2038", YX(2026) + 20, 678, 24, INK, 600, "left", b * clamp(p * 3), B);
+  txt("renewal fixes these", 1700, 390, 28, GRN, 700, "right", fade(t, 0.35 * d, d), B);
+  txt("renewal never reaches this", 1720, 760, 30, RED, 700, "right", fade(t, 0.7 * d, d), B);
+  X.globalAlpha = 1;
+}
+function cards(t, d, list, y0 = 360) {
+  const n = list.length, w = n > 3 ? 400 : n > 2 ? 520 : 760, gap = 40, x0 = 960 - (n * w + (n - 1) * gap) / 2;
+  list.forEach(([big, small, c], i) => {
+    const b = fade(t, 0.2 + i * (d * 0.8 / n), d), x = x0 + i * (w + gap), y = y0 + (1 - ease((t - 0.2 - i * (d * 0.8 / n)) / 0.5)) * 30;
+    card(x, y, w, 360, b, c, "#11151d");
+    X.save(); X.beginPath(); X.rect(x + 30, y, w - 60, 360); X.clip();
+    txt(big[0], x + 36, y + 90, 44, c, 700, "left", b, F); if (big[1]) txt(big[1], x + 36, y + 146, 44, c, 700, "left", b, F);
+    small.forEach((s, k) => txt(s, x + 36, y + 228 + k * 42, 28, INK, 400, "left", b, B)); X.restore(); });
+}
+function brand(t, d) {
+  const a = fade(t, 0, d); lockup(430, a, 110);
+  txt("which certificates renewal will fix, and which it will not", 960, 540, 38, MUTE, 400, "center", fade(t, 0.25 * d, d), B);
+  X.font = "500 30px " + B; const names = ["why it is in its group", "what to do first"], ws = names.map(s => X.measureText(s).width + 60);
+  let x = 960 - (ws.reduce((p, w) => p + w, 0) + 28) / 2;
+  names.forEach((s, i) => { const b = fade(t, 0.45 * d + i * 0.4, d), w = ws[i];
+    X.globalAlpha = b; X.strokeStyle = ACC; X.lineWidth = 2; rr(x, 620, w, 62, 31); X.stroke(); X.globalAlpha = 1; txt(s, x + w / 2, 662, 30, INK, 500, "center", b, B); x += w + 28; });
+  txt("offline  ·  read-only  ·  free", 960, 800, 32, GRN, 600, "center", fade(t, 0.65 * d, d), B);
+}
+function reads(t, d) {
+  head(t, d, "WHAT IT READS", ACC, "Wherever your", "certificates are.");
+  const rows = [["FILES", ["PEM", "DER", "CRT / CER", ".p7b", ".pfx / .p12", "Java keystores", "Windows .sst"]],
+    ["INSIDE OTHER FILES", ["Kubernetes secrets", "Terraform state", "Helm", "Ansible", "JSON", ".NET config"]],
+    ["THIS COMPUTER", ["every Windows certificate store", "/etc/ssl/certs"]],
+    ["CLOUD EXPORTS", ["Azure Key Vault", "AWS Certificate Manager", "Google Cloud Certificate Manager"]]];
+  rows.forEach(([h, tags], g) => { const y = 300 + g * 165, b = fade(t, 0.3 + g * (d * 0.18), d);
+    txt(h, 120, y, 22, ACC, 500, "left", b, M, 3); X.font = "500 30px " + B; let x = 120;
+    tags.forEach((s, k) => { const w = X.measureText(s).width + 48, bb = fade(t, 0.4 + g * (d * 0.18) + k * 0.12, d);
+      X.globalAlpha = bb; X.strokeStyle = "#2d3d50"; X.lineWidth = 2; rr(x, y + 26, w, 60, 30); X.stroke(); X.globalAlpha = 1;
+      txt(s, x + w / 2, y + 66, 30, INK, 500, "center", bb, B); X.font = "500 30px " + B; x += w + 18; }); });
+  txt("Private keys are counted, never opened. Nothing is uploaded.", 960, 1000, 28, GRN, 600, "center", fade(t, 0.7 * d, d), B);
+}
+function bigStats(t, d, title, stats, note) {
+  txt(title, 960, 250, 34, MUTE, 500, "center", fade(t, 0.1, d), B);
+  const n = stats.length, w = 1680 / n;
+  stats.forEach(([v, label, c, sub], i) => {
+    const s0 = 0.4 + i * (d * 0.55 / n), b = fade(t, s0, d), x = 120 + w * i + w / 2;
+    const shown = typeof v === "number" ? num(v, (t - s0) / 1.4) : v;
+    txt(shown, x, 560, n > 3 ? 120 : 150, c, 700, "center", b, F, -3);
+    txt(label, x, 640, 32, INK, 600, "center", b, B); if (sub) txt(sub, x, 690, 26, MUTE, 400, "center", b, B); });
+  if (note) txt(note, 960, 880, 30, AMB, 600, "center", fade(t, 0.75 * d, d), B);
+}
+function tested(t, d) {
+  head(t, d, "TESTED", "#67e8f9", "Checked against", "OpenSSL.");
+  const rows = [["1,003,520", "real certificates read", "0 differences", "every field, compared with OpenSSL"],
+    ["1,003,520", "tampered signatures", "all rejected", "copies with a changed signature"],
+    ["1,000,000", "damaged files", "0 crashes, 0 hangs", "flipped bytes, cut files, broken lengths"],
+    ["1,136", "Windows store certificates", "1,136 match", "compared with Windows' own list"]];
+  rows.forEach(([v, what, res, sub], i) => { const y = 280 + i * 175, b = fade(t, 0.3 + i * (d * 0.17), d);
+    card(160, y, 1600, 145, b);
+    txt(v, 200, y + 92, 64, INK, 700, "left", b, F, -1); txt(what, 560, y + 70, 32, INK, 600, "left", b, B);
+    txt(sub, 560, y + 112, 24, MUTE, 400, "left", b, B); txt(res + " ✓", 1720, y + 88, 40, GRN, 700, "right", fade(t, 0.5 + i * (d * 0.17), d), B); });
+}
+function ending(t, d) {
+  const a = fade(t, 0, d + 9); lockup(330, a);
+  txt("Which certificates will renewal not fix?", 960, 440, 40, MUTE, 400, "center", fade(t, 0.3, d + 9), B);
+  const groups = [["", ["Free", "Open source (MIT)", "Offline", "Read-only", "No dependencies"], INK],
+    ["Reads", ["Files", "Windows stores", "Kubernetes", "Azure Key Vault", "AWS", "Google Cloud"], MUTE],
+    ["Runs on", ["Windows", "macOS", "Linux"], MUTE],
+    ["Reports", ["HTML", "Excel", "CSV", "JSON", "Markdown"], MUTE]];
+  groups.forEach(([h, tags, col], g) => {
+    X.font = "500 25px " + B; const pad = 44, gap = 14;
+    let tw = tags.reduce((s, x) => s + X.measureText(x).width + pad + gap, -gap);
+    if (h) { X.font = "500 20px " + M; tw += X.measureText(h.toUpperCase()).width + 22; }
+    let x = 960 - tw / 2; const y = 520 + g * 74, b = fade(t, 0.5 + g * 0.35, d + 9);
+    if (h) { txt(h.toUpperCase(), x, y + 34, 20, ACC, 500, "left", b, M, 2); X.font = "500 20px " + M; x += X.measureText(h.toUpperCase()).width + 22; }
+    X.font = "500 25px " + B;
+    tags.forEach(s => { const w = X.measureText(s).width + pad;
+      X.globalAlpha = b; X.strokeStyle = g ? "#24323f" : "#3d5563"; X.lineWidth = 1.5; rr(x, y, w, 48, 24); X.stroke(); X.globalAlpha = 1;
+      txt(s, x + w / 2, y + 32, 25, col, 500, "center", b, B); X.font = "500 25px " + B; x += w + gap; }); });
+  txt("github.com/Madhubabu16j/CryptoSunset", 960, 880, 34, ACC, 600, "center", fade(t, 1.6, d + 9), M);
+}
+
+// cams: [[fraction of the scene, [x, y, w, h] in the 1400x860 screenshot]]; marks: [[from, to, rect, label]]
+const VIEW = [70, 196, 1780, 840];   // where the screenshot is shown
+function camAt(cams, t, d) {
+  let r = cams[0][1];
+  for (let k = 1; k < cams.length; k++) {
+    const at = cams[k][0] * d; if (t < at) break;
+    const p = inout((t - at) / 1.5), a = cams[k - 1][1], b = cams[k][1];
+    r = [0, 1, 2, 3].map(i => a[i] + (b[i] - a[i]) * p);
+    if (p < 1) break;
+  }
+  return r;
+}
+function shot(key, t, d, cams, marks, overlay) {
+  const img = IMG[key]; if (!img) return;
+  const a = fade(t, 0, d), r = camAt(cams, t, d);
+  const s = Math.min(VIEW[2] / r[2], VIEW[3] / r[3]);
+  const ox = VIEW[0] + VIEW[2] / 2 - (r[0] + r[2] / 2) * s, oy = VIEW[1] + VIEW[3] / 2 - (r[1] + r[3] / 2) * s;
+  X.save(); X.globalAlpha = a; rr(VIEW[0] - 6, VIEW[1] - 6, VIEW[2] + 12, VIEW[3] + 12, 18); X.clip();
+  X.translate(ox, oy); X.scale(s, s);
+  X.shadowColor = "rgba(0,0,0,0.7)"; X.shadowBlur = 60 / s; X.fillStyle = "#0d1218"; X.fillRect(0, 0, img.width, img.height); X.shadowBlur = 0;
+  X.imageSmoothingQuality = "high"; X.drawImage(img, 0, 0);
+  for (const [from, to, m, label] of marks || []) {
+    const b = fade(t, from * d, to * d, 0.35); if (b <= 0) continue;
+    X.globalAlpha = a * b * 0.55; X.fillStyle = "#000"; X.beginPath(); X.rect(-2000, -2000, 6000, 6000); X.roundRect(m[0] - 4, m[1] - 4, m[2] + 8, m[3] + 8, 8); X.fill("evenodd");
+    X.globalAlpha = a * b; X.strokeStyle = AMB; X.lineWidth = 4 / s; rr(m[0] - 4, m[1] - 4, m[2] + 8, m[3] + 8, 8); X.stroke();
+    X.font = `700 ${22 / s}px ${B}`; const tw = X.measureText(label).width + 24 / s, lh = 36 / s, ly = m[1] - 10 / s - lh;
+    X.fillStyle = AMB; rr(m[0] - 4, ly, tw, lh, 8 / s); X.fill(); X.fillStyle = "#14110a"; X.textAlign = "left"; X.fillText(label, m[0] - 4 + 12 / s, ly + lh * 0.72);
+  }
+  X.globalAlpha = a;
+  if (overlay) overlay(s);
+  X.restore(); X.globalAlpha = 1;
+}
+
+// ---- the real app (screenshots are 2120 x 1350) -----------------------------------------------------------------
+const FULL = [0, 0, 2120, 1350];
+const overview = (t, d) => { head(t, d, "THE PLAN", ACC, "What to do,", "in order.");
+  shot("overview", t, d, [[0, FULL], [0.12, [466, 186, 1640, 192]], [0.5, [466, 390, 924, 700]]],
+    [[0.2, 0.48, [750, 190, 262, 185], "renewal alone won't fix these"], [0.55, 1.2, [482, 484, 900, 90], "each step says why, and which certificate first"]]); };
+const certs = (t, d) => { head(t, d, "THE REASON", AMB, "Every answer", "has a reason.");
+  shot("certificates", t, d, [[0, [466, 180, 1640, 300]], [0.35, [1505, 190, 600, 660]]],
+    [[0.08, 0.34, [470, 234, 1004, 38], "USERTrust RSA root: 301 live certificates under it"], [0.42, 1.2, [1524, 438, 560, 52], "same key since 2000"]]); };
+const sameKey = (t, d) => { head(t, d, "THE KEY", AMB, "Fingerprint the key,", "not just the certificate.");
+  shot("chain", t, d, [[0, [1630, 180, 470, 480]]], [[0.15, 1.2, [1642, 450, 446, 96], "renewed, but the key never changed"]]); };
+const chainS = (t, d) => { head(t, d, "THE CHAIN", VIO, "Who signed what,", "proven.");
+  shot("chain", t, d, [[0, [470, 170, 1150, 1000]], [0.45, [480, 620, 1120, 240]]],
+    [[0.5, 1.2, [512, 672, 484, 76], "checked with the signature, not the name"]]); };
+const timeline = (t, d) => { head(t, d, "WHERE TO START", AMB, "Busiest first,", "against the deadlines.");
+  shot("timeline", t, d, [[0, [470, 170, 1630, 1050]], [0.5, [480, 180, 1600, 320]]],
+    [[0.55, 1.2, [494, 186, 900, 70], "11 of these 14 are still valid after 2035"]]); };
+const proof = (t, d) => { head(t, d, "THE PROOF", GRN, "How sure", "is each answer?");
+  shot("proof", t, d, [[0, [466, 160, 1640, 460]], [0.45, [1560, 165, 545, 200]]],
+    [[0.1, 0.42, [470, 170, 270, 180], "proven by signature maths"], [0.5, 1.2, [1843, 172, 258, 176], "counted, never opened"]]); };
+const laptop = (t, d) => { head(t, d, "ONE LAPTOP", ACC, "An ordinary", "Windows laptop.");
+  shot("computer", t, d, [[0, [466, 186, 1640, 192]]],
+    [[0.12, 0.45, [750, 190, 262, 185], "160 need a decision"], [0.48, 0.75, [466, 190, 272, 185], "6 weak today"], [0.78, 1.2, [1297, 190, 262, 185], "108 valid past 2035"]]); };
+
+const SCENE = [
+  ["intro", opening],
+  ["renew", renewal],
+  ["slip", (t, d) => { head(t, d, "WHAT RENEWAL MISSES", RED, "Renewal", "never fixes these."); cards(t, d, [
+    [["CAs valid", "past 2035"], ["Root and issuing CAs live", "20 to 25 years. Nobody renews", "them on a schedule."], RED],
+    [["Renewed,", "same key"], ["Looks fixed on a dashboard.", "Changes nothing."], AMB]]); }],
+  ["slip", (t, d) => { head(t, d, "WHAT RENEWAL MISSES", RED, "Renewal", "never fixes these."); cards(t, d, [
+    [["reuseKey: true"], ["Azure Key Vault keeps", "the old key at every", "automatic renewal."], AMB],
+    [["Outlives", "its CA"], ["Stops working on the", "CA's date, before its own."], AMB],
+    [["Weak today"], ["RSA under 2048, DSA,", "SHA-1, MD5: no quantum", "computer needed."], RED]]); }],
+  ["brand", brand],
+  ["reads", reads],
+  ["app", overview],
+  ["app", certs],
+  ["app", sameKey],
+  ["chain", chainS],
+  ["time", timeline],
+  ["app", proof],
+  ["world", (t, d) => bigStats(t, d, "All 10,472 publicly trusted CA certificates (CCADB), 27 December 2026",
+    [[0, "post-quantum", GRN, "of 6,060 unexpired"], [1505, "valid after 2035", RED, "24.8% of the unexpired"], [483, "CA keys reused", AMB, "across 1,148 CA certificates"]],
+    "the last one expires in 2053")],
+  ["world", (t, d) => bigStats(t, d, "1,002,035 real website certificates, from 7 Certificate Transparency logs",
+    [[0, "post-quantum", GRN, ""], ["90 days", "median lifetime", INK, "renewal replaces them"], ["99.2%", "chain to a root", RED, "still valid after 2035"]],
+    "renewal fixes the websites. The CAs above them, it does not.")],
+  ["app", laptop],
+  ["lab", tested],
+  ["end", ending],
+];
+// ---- the short cut (about 1:30): video/short/script.txt, one line per scene below ------------------------------
+const FULL_SCENE = SCENE.slice();
+const SHORT_SCENE = [FULL_SCENE[0], FULL_SCENE[1],
+  ["slip", (t, d) => { head(t, d, "WHAT RENEWAL MISSES", RED, "Renewal", "never fixes these."); cards(t, d, [
+    [["CAs for", "25 years"], ["Nobody renews a root", "on a schedule."], RED],
+    [["Same key", "renewed"], ["Looks fixed,", "changes nothing."], AMB],
+    [["reuseKey:", "true"], ["Key Vault keeps the", "old key every time."], AMB],
+    [["Outlives", "its CA"], ["Stops on the CA's", "date, before its own."], AMB]]); }],
+  FULL_SCENE[4], FULL_SCENE[6], FULL_SCENE[7], FULL_SCENE[9],
+  ["world", (t, d) => bigStats(t, d, "All 10,472 publicly trusted CA certificates (CCADB), 27 December 2026",
+    [[0, "post-quantum", GRN, "of 6,060 unexpired"], [1505, "valid after 2035", RED, "24.8% of the unexpired"]], "")],
+  FULL_SCENE[15],
+  ["end", ending],
+];
+if (CUT === "short") SCENE.splice(0, SCENE.length, ...SHORT_SCENE);
+function draw2(T) {
+  let cur = 0;
+  for (let i = 0; i < SCENE.length; i++) if (T >= (i === 0 ? 0 : START[i] - 0.05)) cur = i;
+  const k = cur > 0 ? ease((T - START[cur] + 0.05) / 0.6) : 1;
+  if (k < 1) backdrop(SCENE[cur - 1][0], T, 1);
+  backdrop(SCENE[cur][0], T, cur > 0 && SCENE[cur - 1][0] !== SCENE[cur][0] ? k : 1);
+  for (let i = Math.max(0, cur - 1); i <= cur; i++) {
+    const end = i + 1 < START.length ? START[i + 1] : DURATION + 5, d = end - START[i] - 0.3;
+    if (T < end + 0.3) SCENE[i][1](T - START[i] + (i === 0 ? LEAD : 0), d, T);
+  }
+}
+
+async function get(u) {          // the local server's connection is sometimes reset: try again
+  for (let k = 0; ; k++) { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 4000);
+    try { const r = await fetch(u + (k ? "?try=" + k : ""), {signal: ac.signal, cache: "no-store"}); if (r.ok) { const b = await r.blob(); clearTimeout(tm); return b; } throw new Error(r.status); }
+    catch (e) { clearTimeout(tm); if (k >= 12) throw e; await new Promise(r => setTimeout(r, 300)); } }
+}
+const LOADED = (async () => {
+  await document.fonts.load("700 40px Bahnschrift");
+  for (const [k, u] of Object.entries(DATA)) IMG[k] = await createImageBitmap(await get(u));
+  const oc = new OfflineAudioContext(1, 48000, 48000);
+  for (const v of VOICE) BUF.push(await oc.decodeAudioData(await (await get(v)).arrayBuffer()));
+  let t = LEAD; START = BUF.map(b => { const s = t; t += b.duration + GAP; return s; });
+  DURATION = START[START.length - 1] + BUF[BUF.length - 1].duration + TAIL;
+  window.DURATION = DURATION; window.START = START; window.READY = true;
+})();
+LOADED.then(() => draw2(parseFloat(q.get("t") || "0")));
+
+// ---- sound: the voice over quiet synthesized music -------------------------------------------------------------
+function music(ac, out) {
+  const mg = ac.createGain(); mg.connect(out);
+  mg.gain.setValueAtTime(0, 0); mg.gain.linearRampToValueAtTime(0.07, 2.5); mg.gain.setValueAtTime(0.07, DURATION - 3.5); mg.gain.linearRampToValueAtTime(0, DURATION);
+  const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100; lp.connect(mg);
+  const chords = [[146.8, 220, 293.7, 349.2], [116.5, 174.6, 233.1, 293.7], [130.8, 196, 261.6, 329.6], [110, 164.8, 220, 277.2]], bar = 4.0;
+  for (let b = 0; b * bar < DURATION; b++) {
+    const t0 = b * bar, ch = chords[b % 4];
+    for (const f of ch) for (const det of [-5, 5]) {
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f; o.detune.value = det;
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.04, t0 + 1.2); g.gain.setValueAtTime(0.04, t0 + bar - 0.6); g.gain.linearRampToValueAtTime(0, t0 + bar + 0.5);
+      o.connect(g); g.connect(lp); o.start(t0); o.stop(t0 + bar + 0.6);
+    }
+    const bs = ac.createOscillator(), bg = ac.createGain(); bs.type = "sine"; bs.frequency.value = ch[0] / 2;
+    bg.gain.setValueAtTime(0, t0); bg.gain.linearRampToValueAtTime(0.2, t0 + 0.3); bg.gain.linearRampToValueAtTime(0, t0 + bar); bs.connect(bg); bg.connect(mg); bs.start(t0); bs.stop(t0 + bar + 0.1);
+  }
+}
+async function soundtrack() {
+  const ac = new OfflineAudioContext(2, Math.ceil(DURATION * 48000), 48000), out = ac.createGain(); out.connect(ac.destination);
+  BUF.forEach((b, i) => { const s = ac.createBufferSource(); s.buffer = b; s.connect(out); s.start(START[i]); });
+  music(ac, out);
+  return ac.startRendering();
+}
+
+// ---- MP4 writer: one video track (H.264) and one audio track (AAC), index at the front ------------------------
+const enc = new TextEncoder();
+function cat(parts) { let n = 0; for (const p of parts) n += p.length; const o = new Uint8Array(n); let i = 0; for (const p of parts) { o.set(p, i); i += p.length; } return o; }
+function ints(bits, ...v) { const n = bits / 8, o = new Uint8Array(v.length * n), dv = new DataView(o.buffer);
+  v.forEach((x, i) => { if (n === 1) dv.setUint8(i, x); else if (n === 2) dv.setUint16(i * 2, x); else if (n === 3) { dv.setUint8(i * 3, x >>> 16); dv.setUint16(i * 3 + 1, x & 0xffff); } else dv.setUint32(i * 4, x >>> 0); }); return o; }
+const u8 = (...v) => ints(8, ...v), u16 = (...v) => ints(16, ...v), u24 = (...v) => ints(24, ...v), u32 = (...v) => ints(32, ...v), zero = n => new Uint8Array(n);
+function box(type, ...parts) { const body = cat(parts); return cat([u32(body.length + 8), enc.encode(type), body]); }
+function fbox(type, v, flags, ...parts) { return box(type, u8(v), u24(flags), ...parts); }
+const MATRIX = u32(0x00010000, 0, 0, 0, 0x00010000, 0, 0, 0, 0x40000000);
+function desc(tag, ...parts) { const b = cat(parts); return cat([u8(tag, 0x80, 0x80, 0x80, b.length), b]); }
+function trak(tr, offs, movieMs) {
+  const vid = tr.kind === "vide", n = tr.sizes.length, dur = n * tr.delta;
+  const entries = []; tr.chunks.forEach((c, i) => { if (!entries.length || entries[entries.length - 1][1] !== c.count) entries.push([i + 1, c.count]); });
+  const stbl = box("stbl", fbox("stsd", 0, 0, u32(1), tr.entry), fbox("stts", 0, 0, u32(1, n, tr.delta)),
+    ...(vid ? [fbox("stss", 0, 0, u32(tr.keys.length, ...tr.keys))] : []),
+    fbox("stsc", 0, 0, u32(entries.length), ...entries.map(([f, c]) => u32(f, c, 1))),
+    fbox("stsz", 0, 0, u32(0, n), u32(...tr.sizes)), fbox("stco", 0, 0, u32(offs.length, ...offs)));
+  const minf = box("minf", vid ? fbox("vmhd", 0, 1, zero(8)) : fbox("smhd", 0, 0, zero(4)),
+    box("dinf", fbox("dref", 0, 0, u32(1), fbox("url ", 0, 1))), stbl);
+  const mdia = box("mdia", fbox("mdhd", 0, 0, u32(0, 0, tr.scale, dur), u16(0x55c4, 0)),
+    fbox("hdlr", 0, 0, u32(0), enc.encode(tr.kind), zero(12), enc.encode(vid ? "VideoHandler\0" : "SoundHandler\0")), minf);
+  return box("trak", fbox("tkhd", 0, 3, u32(0, 0, tr.id, 0, movieMs), zero(8), u16(0, 0, vid ? 0 : 0x0100, 0), MATRIX, u32(tr.w * 65536, tr.h * 65536)), mdia);
+}
+function mux(v, aud, fps) {
+  for (let i = 1; i < v.ts.length; i++) if (v.ts[i] <= v.ts[i - 1]) throw new Error("frames out of order: B-frames need ctts");
+  const V = {kind: "vide", id: 1, scale: fps * 1000, delta: 1000, sizes: v.chunks.map(c => c.length), keys: v.keys, w: v.w, h: v.h, data: v.chunks,
+    entry: box("avc1", zero(6), u16(1), zero(16), u16(v.w, v.h), u32(0x00480000, 0x00480000, 0), u16(1), zero(32), u16(0x18, 0xffff), box("avcC", v.desc))};
+  const A = {kind: "soun", id: 2, scale: 48000, delta: 1024, sizes: aud.chunks.map(c => c.length), w: 0, h: 0, data: aud.chunks,
+    entry: box("mp4a", zero(6), u16(1), zero(8), u16(2, 16, 0, 0), u32(48000 * 65536),
+      fbox("esds", 0, 0, desc(3, u16(2), u8(0), desc(4, u8(0x40, 0x15), u24(0), u32(160000, 160000), desc(5, aud.desc)), desc(6, u8(2)))))};
+  // chunks of about one second, the two tracks interleaved by time
+  const plan = [];
+  for (const [tr, per, secs] of [[V, fps, 1 / fps], [A, 47, 1024 / 48000]]) {
+    tr.chunks = [];
+    for (let i = 0; i < tr.sizes.length; i += per) { const c = {tr, first: i, count: Math.min(per, tr.sizes.length - i), t: i * secs}; tr.chunks.push(c); plan.push(c); }
+  }
+  plan.sort((a, b) => a.t - b.t || a.tr.id - b.tr.id);
+  const movieMs = Math.round(Math.max(V.sizes.length / fps, A.sizes.length * 1024 / 48000) * 1000);
+  const ftyp = box("ftyp", enc.encode("isom"), u32(512), enc.encode("isomiso2avc1mp41"));
+  const moov = offs => box("moov", fbox("mvhd", 0, 0, u32(0, 0, 1000, movieMs, 0x00010000), u16(0x0100), zero(10), MATRIX, zero(24), u32(3)),
+    trak(V, offs.V, movieMs), trak(A, offs.A, movieMs));
+  const dummy = {V: V.chunks.map(() => 0), A: A.chunks.map(() => 0)};
+  let pos = ftyp.length + moov(dummy).length + 8; const offs = {V: [], A: []}, body = [];
+  for (const c of plan) { (c.tr === V ? offs.V : offs.A).push(pos);
+    for (let k = c.first; k < c.first + c.count; k++) { body.push(c.tr.data[k]); pos += c.tr.data[k].length; } }
+  const m = moov(offs), mdatLen = pos - ftyp.length - m.length;
+  return new Blob([ftyp, m, u32(mdatLen), enc.encode("mdat"), ...body], {type: "video/mp4"});
+}
+
+async function upload(name, blob) {   // in 1 MB pieces, each retried: the local connection sometimes stalls
+  const MB = 1 << 20;
+  for (let at = 0; at < blob.size; at += MB) {
+    for (let k = 0; ; k++) { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
+      try { const r = await fetch(`/save?name=${encodeURIComponent(name)}&ext=mp4&at=${at}&size=${blob.size}`, {method: "POST", body: blob.slice(at, at + MB), signal: ac.signal});
+        clearTimeout(tm); if (r.ok) break; throw new Error(r.status); }
+      catch (e) { clearTimeout(tm); if (k >= 20) throw e; await new Promise(r => setTimeout(r, 300)); } }
+    document.getElementById("st").textContent = `saving ${name}: ${Math.min(at + MB, blob.size) >> 20} of ${blob.size >> 20} MB`;
+  }
+  return {status: 200};
+}
+async function render(name, phone) {
+  await LOADED;
+  const st = document.getElementById("st"), FPS = 30, N = Math.ceil(Math.min(DURATION, +(q.get("len") || 1e9)) * FPS);  // ?len=5: a short test
+  st.textContent = "mixing sound";
+  const ab = await soundtrack(), aud = {chunks: [], desc: null};
+  const ae = new AudioEncoder({output: (c, m) => { if (m && m.decoderConfig && m.decoderConfig.description && !aud.desc) aud.desc = new Uint8Array(m.decoderConfig.description);
+    const b = new Uint8Array(c.byteLength); c.copyTo(b); aud.chunks.push(b); }, error: e => { throw e; }});
+  ae.configure({codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 160000});
+  const L = ab.getChannelData(0), R = ab.getChannelData(1);
+  for (let i = 0; i < ab.length; i += 4800) { const n = Math.min(4800, ab.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n), 0); d.set(R.subarray(i, i + n), n);
+    const ad = new AudioData({format: "f32-planar", sampleRate: 48000, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i / 48 * 1000), data: d}); ae.encode(ad); ad.close(); }
+  await ae.flush();
+  const outs = [{w: 1920, h: 1080, br: +(q.get("br") || 7000000), codec: "avc1.640028", name},
+                {w: 1280, h: 720, br: +(q.get("pbr") || 900000), codec: "avc1.4d401f", name: phone}].filter(o => o.name);
+  for (const o of outs) {
+    Object.assign(o, {chunks: [], keys: [], ts: [], desc: null});
+    o.enc = new VideoEncoder({output: (c, m) => { if (m && m.decoderConfig && m.decoderConfig.description && !o.desc) o.desc = new Uint8Array(m.decoderConfig.description);
+      const b = new Uint8Array(c.byteLength); c.copyTo(b); if (c.type === "key") o.keys.push(o.chunks.length + 1); o.ts.push(c.timestamp); o.chunks.push(b); },
+      error: e => { st.textContent = "encoder error " + e; }});
+    o.enc.configure({codec: o.codec, width: o.w, height: o.h, bitrate: o.br, framerate: FPS, avc: {format: "avc"}});
+    if (o.w !== W) { o.cv = new OffscreenCanvas(o.w, o.h); o.cx = o.cv.getContext("2d"); o.cx.imageSmoothingQuality = "high"; }
+  }
+  for (let i = 0; i < N; i++) {
+    draw2(i / FPS);
+    for (const o of outs) {
+      if (o.cv) o.cx.drawImage(C, 0, 0, o.w, o.h);
+      const vf = new VideoFrame(o.cv || C, {timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS)});
+      o.enc.encode(vf, {keyFrame: i % 60 === 0}); vf.close();
+      while (o.enc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 2));
+    }
+    if (i % 15 === 0) { st.textContent = `rendering ${i} / ${N}`; await new Promise(r => setTimeout(r, 0)); }
+  }
+  const res = [];
+  for (const o of outs) {
+    await o.enc.flush();
+    const blob = mux(o, aud, FPS), r = await upload(o.name, blob);
+    res.push(`${o.name}: ${blob.size} bytes, ${o.chunks.length} frames, ${aud.chunks.length} sound frames, ${r.status}`);
+  }
+  return st.textContent = res.join(" | ");
+}
+window.render = render; window.draw2 = draw2;
+</script></body></html>

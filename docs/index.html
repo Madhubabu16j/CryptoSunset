@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CryptoSunset: which certificates will renewal fix, and which will it not?</title>
+<meta name="description" content="Free, open-source, offline tool that finds the certificates normal renewal will not move off RSA and elliptic-curve keys before the NIST 2030 and 2035 dates, and says why.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">
+<link rel="icon" href="logo.png">
+<style>
+:root{--navy:#14205a;--blue:#2f6bf2;--sky:#eaf1ff;--peach:#fff3e8;--ink:#1a2140;--mute:#56607e;--edge:#dfe3f0;
+--red:#e5484d;--amb:#f0a020;--grn:#2fb36b;--gry:#8a93a8;--vio:#7c5cff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--peach);color:var(--ink);font:17px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:var(--blue)}h1,h2,h3{font-family:Bahnschrift,"Segoe UI",system-ui,sans-serif;letter-spacing:-.3px;line-height:1.15}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.hero{color:#fff;padding-bottom:70px;background:linear-gradient(170deg,#14205a 0%,#3b2d8f 38%,#b8457e 72%,#f58b4c 100%)}
+nav{display:flex;align-items:center;gap:12px;padding:20px 0;flex-wrap:wrap}nav img{width:38px;border-radius:9px}nav b{font:700 22px Bahnschrift,"Segoe UI",sans-serif}
+nav .sp{flex:1}nav a{color:#dfe4ff;text-decoration:none;margin-left:16px;font-size:15px}nav a:hover{color:#fff}
+@media(max-width:640px){nav .links{display:none}}
+.hero h1{font-size:clamp(34px,6vw,62px);margin:50px 0 18px;max-width:900px}.hero h1 span{color:#ffd27a}
+.hero p{font-size:20px;color:#f1eaff;max-width:760px;margin:0 0 30px}
+.btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none;margin:0 10px 10px 0}
+.btn.p{background:#ffd27a;color:#2a1a00}.btn.s{border:1px solid rgba(255,255,255,.55);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.chips span{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 14px;font-size:14px}
+.shot{border-radius:14px;width:100%;display:block;box-shadow:0 24px 60px rgba(20,32,90,.35)}
+.lift{margin-top:-40px}
+section{padding:60px 0}section.alt{background:var(--sky)}
+h2{font-size:clamp(28px,4vw,38px);margin:0 0 14px;color:var(--navy)}.lead{color:var(--mute);font-size:19px;max-width:780px;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--edge);border-radius:14px;padding:20px;border-top:5px solid var(--blue)}
+.card h3{margin:0 0 8px;font-size:20px;color:var(--navy)}.card p{margin:0;color:var(--mute)}
+.c-red{border-top-color:var(--red)}.c-amb{border-top-color:var(--amb)}.c-grn{border-top-color:var(--grn)}.c-gry{border-top-color:var(--gry)}.c-vio{border-top-color:var(--vio)}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:30px}@media(max-width:640px){.dates{grid-template-columns:1fr}}
+.date{border-radius:14px;padding:22px;color:#fff}.date b{display:block;font:700 46px Bahnschrift,"Segoe UI",sans-serif}
+.d1{background:linear-gradient(135deg,#f0a020,#f26b3a)}.d2{background:linear-gradient(135deg,#e5484d,#a8326e)}
+.two{display:grid;grid-template-columns:1fr 1.2fr;gap:40px;align-items:center}@media(max-width:860px){.two{grid-template-columns:1fr}}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}ol.steps li{counter-increment:s;padding:10px 0 10px 46px;position:relative;border-bottom:1px solid var(--edge);color:var(--mute)}
+ol.steps li:before{content:counter(s);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;text-align:center;font-size:14px;line-height:30px}
+ol.steps b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.stat{background:#fff;border-radius:14px;padding:20px;border:1px solid var(--edge)}
+.stat b{display:block;font:700 34px Bahnschrift,"Segoe UI",sans-serif;color:var(--blue)}.stat span{color:var(--mute);font-size:15px}
+.tbl{overflow-x:auto;background:#fff;border-radius:14px;border:1px solid var(--edge)}
+table{width:100%;border-collapse:collapse;min-width:520px}td,th{padding:11px 14px;border-bottom:1px solid var(--edge);text-align:left;vertical-align:top;font-size:16px}
+th{color:var(--navy);background:#f6f8ff;font-size:14px}tr:last-child td{border-bottom:0}
+pre{background:var(--navy);border-radius:12px;padding:18px;overflow:auto;font:14px/1.7 "Cascadia Mono",Consolas,monospace;color:#dfe8ff;margin:0 0 16px}
+pre i{color:#ffd27a;font-style:normal}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:760px){.shots{grid-template-columns:1fr}}
+.shots figure{margin:0}.shots img{width:100%;border-radius:12px;box-shadow:0 12px 30px rgba(20,32,90,.2)}
+.shots figcaption{color:var(--mute);font-size:15px;margin-top:8px}
+ul.lim{padding-left:20px;color:var(--mute)}ul.lim li{margin:6px 0}
+footer{padding:40px 0 60px;color:#c9d2f5;font-size:14px;background:var(--navy)}footer a{color:#ffd27a}
+</style>
+</head>
+<body>
+<div class="hero"><div class="wrap">
+  <nav><img src="logo.png" alt=""><b>CryptoSunset</b><span class="sp"></span>
+    <span class="links"><a href="#why">Why</a><a href="#how">How it works</a><a href="#tested">Tested</a><a href="#start">Get started</a></span></nav>
+  <h1>Which certificates will renewal fix, <span>and which will it not?</span></h1>
+  <p>Expiry dashboards tell you when a certificate renews. CryptoSunset tells you whether that renewal will actually
+    move it off RSA and elliptic-curve keys before the post-quantum deadline, and proves why.</p>
+  <a class="btn p" href="https://github.com/Madhubabu16j/CryptoSunset/releases/latest">Download</a><a class="btn s" href="https://github.com/Madhubabu16j/CryptoSunset">Source on GitHub</a>
+  <div class="chips"><span>Free and open source (MIT)</span><span>Works offline</span><span>Read-only</span>
+    <span>No dependencies</span><span>Windows · Linux · macOS</span></div>
+</div></div>
+
+<div class="wrap lift"><img class="shot" src="screenshots/overview-dark.png" alt="CryptoSunset overview: every publicly trusted CA, sorted into fix now, needs a decision and switch at renewal, with a step-by-step plan"></div>
+
+<section id="why"><div class="wrap">
+  <h2>Renewal is the moment to switch. Some certificates never get one.</h2>
+  <p class="lead">RSA and elliptic-curve keys can be broken by a large enough quantum computer. NIST's final transition plan (IR 8547) sets two dates:</p>
+  <div class="dates">
+    <div class="date d1"><b>After 2030</b>RSA and elliptic-curve keys are deprecated</div>
+    <div class="date d2"><b>After 2035</b>They are disallowed</div>
+  </div>
+  <p class="lead">Most certificates are renewed long before then. The problem is the ones where normal renewal will not do it:</p>
+  <div class="grid">
+    <div class="card c-amb"><h3>CAs valid past 2030 or 2035</h3><p>Root and issuing CAs live 20 to 25 years and nobody renews them on a schedule.</p></div>
+    <div class="card c-red"><h3>Renewals that kept the same key</h3><p>A new certificate with the old key inside looks fixed on a dashboard and changes nothing.</p></div>
+    <div class="card c-vio"><h3>Azure Key Vault reuseKey: true</h3><p>Every automatic renewal keeps the old key.</p></div>
+    <div class="card c-amb"><h3>Certificates that outlive their CA</h3><p>They stop working on the CA's date, before their own.</p></div>
+    <div class="card c-red"><h3>Weak today</h3><p>RSA under 2048, DSA, SHA-1, MD5: no quantum computer needed.</p></div>
+  </div>
+</div></section>
+
+<section id="how" class="alt"><div class="wrap two">
+  <div>
+    <h2>Every answer has a reason</h2>
+    <p class="lead">For every certificate it says which group it is in, why, and what to do first, in plain words.</p>
+    <ol class="steps">
+      <li><b>Reads</b> each certificate's raw bytes with its own small decoder. Only Python's standard library is used.</li>
+      <li><b>Fingerprints the key</b>, not only the certificate, so a renewal that kept the old key is visible.</li>
+      <li><b>Proves who signed what</b> by checking the signature itself. If it cannot prove a link, it says so and does not guess.</li>
+      <li><b>Builds the tree</b> from roots to issuing CAs to servers, and counts what depends on each CA.</li>
+      <li><b>Sorts and plans</b>: Fix now, Needs a decision, Switch at renewal, Check by hand, Already expired, Already post-quantum.</li>
+    </ol>
+  </div>
+  <img class="shot" src="screenshots/certificates-dark.png" alt="Certificates tab: USERTrust RSA root renewed with the same key since 2000, valid to 2038, 301 CAs under it">
+</div></section>
+
+<section><div class="wrap">
+  <h2>A tour</h2>
+  <p class="lead">Every screenshot is real output: the 10,472 publicly trusted CA certificates, and one ordinary laptop.</p>
+  <div class="shots">
+    <figure><img src="screenshots/chain-dark.png" alt="Chain tab: a root CA and the issuing CAs under it, each link proven by its signature"><figcaption><b>Chain</b>: each link checked with the signature, not guessed from names, because real CAs reuse names.</figcaption></figure>
+    <figure><img src="screenshots/timeline-dark.png" alt="Timeline tab: the busiest CAs drawn against the 2031 cutoff and 2035"><figcaption><b>Timeline</b>: the CAs that need a decision, busiest first, against the 2031 cutoff and the 2035 line.</figcaption></figure>
+    <figure><img src="screenshots/proof-dark.png" alt="Proof tab: signature links proven, files read, private keys never opened"><figcaption><b>Proof</b>: how sure each answer is, and what was not read.</figcaption></figure>
+    <figure><img src="screenshots/this-computer.png" alt="This computer: a Windows laptop's own certificate stores in the light look"><figcaption><b>This computer</b>: a Windows laptop's own stores, in the light look.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>What it reads</h2>
+  <div class="tbl"><table>
+    <tr><th>Source</th><th>Formats</th></tr>
+    <tr><td><b>Files and folders</b></td><td>PEM, DER, CRT/CER, PKCS#7 (.p7b), PKCS#12 (.pfx/.p12), Java keystores (JKS/JCEKS), Windows .sst</td></tr>
+    <tr><td><b>Certificates inside other files</b></td><td>Kubernetes secrets, Terraform state, Helm and Ansible YAML, JSON, .NET .config/XML, base64 and escaped PEM</td></tr>
+    <tr><td><b>This computer</b></td><td>Every Windows certificate store, machine and user, read-only. On Linux and macOS: open /etc/ssl/certs</td></tr>
+    <tr><td><b>Cloud exports</b></td><td>Azure Key Vault, AWS Certificate Manager, Google Cloud Certificate Manager</td></tr>
+    <tr><td><b>Its own reports</b></td><td>A saved JSON report opens again in the app</td></tr>
+  </table></div>
+  <p class="lead" style="margin-top:24px">It never connects to a cloud and never holds a password, token or key. You export with the tools you already use, as yourself, and point CryptoSunset at the files. Reports go out as HTML, Excel, CSV, JSON and Markdown.</p>
+</div></section>
+
+<section id="found"><div class="wrap">
+  <h2>What it found in the real world</h2>
+  <p class="lead">All 10,472 publicly trusted CA certificates (CCADB), run on 27 December 2026.</p>
+  <div class="stats">
+    <div class="stat"><b>0</b><span>post-quantum, of 6,060 unexpired</span></div>
+    <div class="stat"><b>3,304</b><span>still valid after 2030</span></div>
+    <div class="stat"><b>1,505</b><span>(24.8%) still valid after 2035; the last expires in 2053</span></div>
+    <div class="stat"><b>483</b><span>CA keys reused across 1,148 CA certificates</span></div>
+  </div>
+  <p class="lead" style="margin-top:24px">Across 1,002,035 real website certificates the median lifetime is 90 days, so renewal replaces them many times before 2030. But 99.2% chain up to a root still valid after 2035. <b>The CAs above them do not get renewed. That is where the decisions are.</b></p>
+</div></section>
+
+<section id="tested" class="alt"><div class="wrap">
+  <h2>Tested against OpenSSL, a million times over</h2>
+  <p class="lead">Every number is measured by the scripts in the repo's research folder, which anyone can re-run.</p>
+  <div class="tbl"><table>
+    <tr><th>Test</th><th>Result</th></tr>
+    <tr><td>Reading, compared with OpenSSL field by field</td><td><b>1,003,520 real certificates, 0 differences</b></td></tr>
+    <tr><td>Signature answers (who signed what), compared with OpenSSL</td><td><b>1,003,520 of 1,003,520 agree</b></td></tr>
+    <tr><td>Copies with a tampered signature</td><td><b>1,003,520 of 1,003,520 rejected</b></td></tr>
+    <tr><td>Deliberately damaged files</td><td><b>1,000,000 cases, 0 crashes, 0 hangs</b></td></tr>
+    <tr><td>Windows certificate stores, compared with Windows' own API</td><td><b>1,136 of 1,136</b>, none missed, none extra</td></tr>
+    <tr><td>Speed</td><td><b>10,472</b> public CA certificates in <b>10 seconds</b></td></tr>
+    <tr><td>Automated tests</td><td>22 tests on every change, on Windows, Linux and macOS</td></tr>
+  </table></div>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <h2>Get started</h2>
+  <p class="lead"><b>Windows:</b> download <code>CryptoSunset-1.0.0-windows-x64.exe</code> from the <a href="https://github.com/Madhubabu16j/CryptoSunset/releases/latest">latest release</a>, double-click it, then <b>Open folder</b>, <b>Open files</b> or <b>This computer</b>. No Python needed. It is not code-signed yet, so Windows may ask once: choose More info, then Run anyway.</p>
+  <p class="lead"><b>Any system with Python 3.10 or newer:</b> the same tool as one readable file.</p>
+<pre>python cryptosunset.py                    <i># the app</i>
+python cryptosunset.py --app demo         <i># the app, with an invented demo company</i>
+python cryptosunset.py C:\certs D:\ssl    <i># your own folders</i>
+python cryptosunset.py windows            <i># this Windows computer's stores</i>
+python3 cryptosunset.py /etc/ssl/certs --json server-plan.json</pre>
+  <p class="lead">Check each download against <code>SHA256SUMS.txt</code> in the release before you run it.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>What it cannot tell you</h2>
+  <ul class="lim">
+    <li>It reads files and stores, not live servers or traffic. It cannot tell whether a certificate is in use, revoked or trusted.</li>
+    <li>Signatures checked: RSA and ECDSA. Others are linked by name only, and marked.</li>
+    <li>.pfx files protected by a public key, or with the newer PBMAC1 check, are listed as not read.</li>
+    <li>Bulk exports from live Key Vault, AWS, Google Cloud and Kubernetes accounts are tested on sample files, not yet on real tenants.</li>
+    <li>It does not judge how connections agree on keys ("record now, decrypt later").</li>
+    <li>The default cutoff, 2031-01-01, follows NIST IR 8547. Set your own with --cutoff.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">
+  CryptoSunset is free and open source under the <a href="https://github.com/Madhubabu16j/CryptoSunset/blob/main/LICENSE">MIT License</a>. Copyright (c) 2026 Madhu Babu K.<br>
+  An independent project, not affiliated with or endorsed by NIST, Microsoft, Amazon Web Services, Google or any certificate authority. Use it only on systems and files you are authorised to examine.<br><br>
+  <a href="https://github.com/Madhubabu16j/CryptoSunset">GitHub</a> · <a href="https://github.com/Madhubabu16j/CryptoSunset/releases/latest">Download</a> · <a href="https://github.com/Madhubabu16j/CryptoSunset/issues">Issues</a>
+</div></footer>
+</body>
+</html>
